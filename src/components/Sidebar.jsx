@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { subjectsData } from '../data/subjectsData';
-import { BookOpen, CheckCircle2, ChevronDown, ChevronRight, GraduationCap, Award } from 'lucide-react';
+import { BookOpen, CheckCircle2, ChevronDown, ChevronRight, GraduationCap, Award, X } from 'lucide-react';
 
 export default function Sidebar({
   activeSubject,
@@ -8,7 +8,9 @@ export default function Sidebar({
   setActiveSubject,
   setActiveTopic,
   completedTopics,
-  progressPercentage
+  progressPercentage,
+  isOpen = false,
+  onClose
 }) {
   const [expandedSubjects, setExpandedSubjects] = useState({
     "computer-networks": true,
@@ -41,14 +43,26 @@ export default function Sidebar({
   };
 
   return (
-    <aside className="glass-panel glass-panel-left">
+    <aside className={`glass-panel glass-panel-left ${isOpen ? 'drawer-open' : ''}`}>
       {/* Header */}
       <div className="sidebar-header">
-        <GraduationCap size={28} className="text-blue-500" style={{ color: '#3b82f6' }} />
-        <div>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 800, letterSpacing: '-0.02em', color: '#fff' }}>Core Hub</h2>
-          <span style={{ fontSize: '0.75rem', color: 'hsl(var(--text-secondary))' }}>CS Fundamentals</span>
+        <div className="sidebar-brand">
+          <GraduationCap size={28} className="text-blue-500" style={{ color: '#3b82f6', flexShrink: 0 }} />
+          <div>
+            <h2 style={{ fontSize: '1.1rem', fontWeight: 800, letterSpacing: '-0.02em', color: '#fff' }}>Core Hub</h2>
+            <span style={{ fontSize: '0.75rem', color: 'hsl(var(--text-secondary))' }}>CS Fundamentals</span>
+          </div>
         </div>
+        {onClose && (
+          <button
+            type="button"
+            className="btn btn-secondary btn-icon drawer-close-btn mobile-drawer-close"
+            onClick={onClose}
+            aria-label="Close subjects menu"
+          >
+            <X size={16} />
+          </button>
+        )}
       </div>
 
       {/* Progress Card */}
@@ -107,7 +121,7 @@ export default function Sidebar({
               </button>
 
               {isExpanded && (
-                <div className="topic-list animate-fade-in" style={{ paddingLeft: '0.5rem' }}>
+                <div className="topic-list animate-fade-in">
                   {Object.entries(topicsByCategory).map(([categoryName, catTopics]) => {
                     const catKey = `${subId}-${categoryName}`;
                     const containsActive = catTopics.some(t => t.id === activeTopic?.id);
@@ -119,34 +133,19 @@ export default function Sidebar({
                       <div key={categoryName} style={{ marginBottom: '0.25rem' }}>
                         <button
                           onClick={() => toggleCategoryExpand(catKey)}
-                          style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            width: '100%',
-                            padding: '0.35rem 0.5rem',
-                            background: containsActive ? 'rgba(255,255,255,0.03)' : 'transparent',
-                            border: 'none',
-                            color: containsActive ? '#fff' : 'hsl(var(--text-secondary))',
-                            fontSize: '0.78rem',
-                            fontWeight: containsActive ? 700 : 600,
-                            cursor: 'pointer',
-                            borderRadius: '4px',
-                            textAlign: 'left',
-                            transition: 'all 0.15s ease'
-                          }}
+                          className={`category-toggle-btn ${containsActive ? 'has-active' : ''}`}
                         >
-                          <span style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', maxWidth: '85%' }}>
+                          <span className="category-name-text">
                             {categoryName}
                           </span>
-                          <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                          <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', flexShrink: 0 }}>
                             <span style={{ fontSize: '0.7rem', opacity: 0.5 }}>({catTopics.length})</span>
                             {isCatExpanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
                           </span>
                         </button>
 
                         {isCatExpanded && (
-                          <div style={{ paddingLeft: '0.5rem', marginTop: '0.1rem', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                          <div className="category-topics-list">
                             {catTopics.map(topic => {
                               const isActive = activeTopic?.id === topic.id;
                               const isCompleted = completedTopics[topic.id];
@@ -158,24 +157,15 @@ export default function Sidebar({
                                   onClick={() => {
                                     setActiveSubject(subId);
                                     setActiveTopic(topic);
-                                  }}
-                                  style={{
-                                    padding: '0.25rem 0.5rem',
-                                    fontSize: '0.75rem'
+                                    onClose?.();
                                   }}
                                 >
                                   {isCompleted ? (
-                                    <CheckCircle2 size={12} style={{ color: '#10b981', flexShrink: 0 }} />
+                                    <CheckCircle2 size={13} style={{ color: '#10b981', flexShrink: 0 }} />
                                   ) : (
-                                    <BookOpen size={12} style={{ color: isActive ? '#3b82f6' : 'hsl(var(--text-muted))', flexShrink: 0 }} />
+                                    <BookOpen size={13} style={{ color: isActive ? '#3b82f6' : 'hsl(var(--text-muted))', flexShrink: 0 }} />
                                   )}
-                                  <span style={{ 
-                                    textOverflow: 'ellipsis', 
-                                    overflow: 'hidden', 
-                                    whiteSpace: 'nowrap',
-                                    textDecoration: isCompleted ? 'line-through' : 'none',
-                                    opacity: isCompleted ? 0.6 : 1
-                                  }}>
+                                  <span className={`topic-item-label ${isCompleted ? 'completed' : ''}`}>
                                     {topic.title}
                                   </span>
                                 </button>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Menu, Sparkles, GraduationCap } from 'lucide-react';
 import Sidebar from './components/Sidebar';
 import ContentViewer from './components/ContentViewer';
 import AIAssistant from './components/AIAssistant';
@@ -8,6 +9,8 @@ function App() {
   const [activeSubject, setActiveSubject] = useState('');
   const [activeTopic, setActiveTopic] = useState(null);
   const [completedTopics, setCompletedTopics] = useState({});
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isAssistantOpen, setIsAssistantOpen] = useState(false);
 
   // Load completed progress from localStorage on mount
   useEffect(() => {
@@ -19,6 +22,18 @@ function App() {
         console.error('Failed to parse completed topics:', e);
       }
     }
+  }, []);
+
+  // Close active drawers with Escape for keyboard/tablet accessibility
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsSidebarOpen(false);
+        setIsAssistantOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
   const handleToggleComplete = (topicId) => {
@@ -51,9 +66,67 @@ function App() {
 
   const overallProgress = calculateOverallProgress();
   const currentSubjectObj = subjectsData[activeSubject] || null;
+  const anyDrawerOpen = isSidebarOpen || isAssistantOpen;
+
+  const openSidebar = () => {
+    setIsAssistantOpen(false);
+    setIsSidebarOpen(true);
+  };
+
+  const openAssistant = () => {
+    setIsSidebarOpen(false);
+    setIsAssistantOpen(true);
+  };
+
+  const closeAllDrawers = () => {
+    setIsSidebarOpen(false);
+    setIsAssistantOpen(false);
+  };
 
   return (
     <div className="app-container">
+      {/* Mobile & Tablet Sticky Header Bar */}
+      <header className="mobile-header">
+        <button
+          type="button"
+          className="btn btn-secondary mobile-header-btn mobile-menu-trigger"
+          onClick={openSidebar}
+          aria-label="Open subjects menu"
+          aria-expanded={isSidebarOpen}
+        >
+          <Menu size={18} />
+          <span>Topics</span>
+        </button>
+
+        <div className="mobile-brand">
+          <GraduationCap size={20} style={{ color: '#3b82f6', flexShrink: 0 }} />
+          <div className="mobile-brand-text">
+            <span className="mobile-brand-title">Core Hub</span>
+            <span className="mobile-brand-progress">{overallProgress}% done</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="btn btn-primary mobile-header-btn"
+          onClick={openAssistant}
+          aria-label="Open AI study assistant"
+          aria-expanded={isAssistantOpen}
+        >
+          <Sparkles size={16} />
+          <span>AI Tutor</span>
+        </button>
+      </header>
+
+      {/* Backdrop for mobile/tablet slide-over drawers */}
+      {anyDrawerOpen && (
+        <div
+          className="drawer-backdrop"
+          onClick={closeAllDrawers}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Sidebar - Navigation Tree & Progress */}
       <Sidebar
         activeSubject={activeSubject}
@@ -62,6 +135,8 @@ function App() {
         setActiveTopic={setActiveTopic}
         completedTopics={completedTopics}
         progressPercentage={overallProgress}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
       />
 
       {/* Main Content Viewer (Markdown Cheat Sheets & Quizzes) */}
@@ -71,12 +146,15 @@ function App() {
         topic={activeTopic}
         onToggleComplete={handleToggleComplete}
         isCompleted={activeTopic ? !!completedTopics[activeTopic.id] : false}
+        onOpenSidebar={openSidebar}
       />
 
       {/* Right Sidebar - AI Study Assistant */}
       <AIAssistant
         activeTopic={activeTopic}
         activeSubject={activeSubject}
+        isOpen={isAssistantOpen}
+        onClose={() => setIsAssistantOpen(false)}
       />
     </div>
   );

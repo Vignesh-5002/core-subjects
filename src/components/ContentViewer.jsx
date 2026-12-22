@@ -1,36 +1,51 @@
-import React, { useState, useEffect } from 'react';
-import { ExternalLink, CheckCircle, Code, Award, Lightbulb, Play, AlertCircle, BookOpen, Sparkles } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { ExternalLink, CheckCircle, Code, Award, Lightbulb, BookOpen, Sparkles, Menu } from 'lucide-react';
 
 export default function ContentViewer({
   subjectId,
   subject,
   topic,
   onToggleComplete,
-  isCompleted
+  isCompleted,
+  onOpenSidebar
 }) {
   const [selectedOption, setSelectedOption] = useState(null);
   const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
   const [copySuccess, setCopySuccess] = useState(false);
+  const contentRef = useRef(null);
 
-  // Reset states when active topic changes
+  // Reset states and scroll position when active topic changes
   useEffect(() => {
     setSelectedOption(null);
     setQuizSubmitted(false);
     setShowExplanation(false);
     setCopySuccess(false);
+    if (contentRef.current) {
+      contentRef.current.scrollTop = 0;
+    }
   }, [topic]);
 
   if (!topic) {
     return (
-      <div className="content-area animate-fade-in" style={{ justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
+      <div ref={contentRef} className="content-area welcome-screen animate-fade-in">
         <GraduationCapIllustration />
-        <h1 style={{ fontSize: '2rem', marginBottom: '1rem', background: 'linear-gradient(to right, #60a5fa, #a78bfa)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+        <h1 className="welcome-title">
           Welcome to CS Fundamentals Hub
         </h1>
         <p style={{ maxWidth: '500px', margin: '0 auto' }}>
-          Select a subject and sub-topic from the left sidebar to start learning. Test your knowledge with quick quizzes, use the code playground, and ask the AI Study Assistant for deep clarifications.
+          Select a subject and sub-topic from the subjects menu to start learning. Test your knowledge with quick quizzes and ask the AI Study Assistant for deep clarifications.
         </p>
+        {onOpenSidebar && (
+          <button
+            type="button"
+            className="btn btn-primary mobile-welcome-cta"
+            onClick={onOpenSidebar}
+          >
+            <Menu size={16} />
+            Browse Subjects &amp; Topics
+          </button>
+        )}
       </div>
     );
   }
@@ -87,52 +102,41 @@ export default function ContentViewer({
     setShowExplanation(true);
   };
 
+  const renderTopicTopBar = () => (
+    <div className="topic-topbar">
+      <div className="topic-breadcrumbs">
+        <span style={{ color: 'hsl(var(--text-muted))' }}>Subjects</span>
+        <span style={{ color: 'hsl(var(--text-muted))' }}>/</span>
+        <span style={{ color: subject.color, fontWeight: 600 }}>{subject.title}</span>
+        <span style={{ color: 'hsl(var(--text-muted))' }}>/</span>
+        <span style={{ color: 'hsl(var(--text-primary))', fontWeight: 600 }}>{topic.title}</span>
+      </div>
+
+      <button
+        className={`btn topic-complete-btn ${isCompleted ? 'btn-secondary' : 'btn-primary'}`}
+        onClick={() => onToggleComplete(topic.id)}
+        style={{
+          fontSize: '0.8rem',
+          padding: '0.45rem 1rem',
+          backgroundColor: isCompleted ? '#10b981' : '',
+          color: '#fff',
+          borderColor: isCompleted ? '#10b981' : ''
+        }}
+      >
+        <CheckCircle size={16} />
+        {isCompleted ? 'Completed' : 'Mark Completed'}
+      </button>
+    </div>
+  );
+
   // If the topic does not have pre-authored details, render a GFG link card
   if (!topic.details) {
     return (
-      <div className="content-area animate-fade-in">
-        {/* Top Navigation / Breadcrumb */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem' }}>
-            <span style={{ color: 'hsl(var(--text-muted))' }}>Subjects</span>
-            <span style={{ color: 'hsl(var(--text-muted))' }}>/</span>
-            <span style={{ color: subject.color, fontWeight: 600 }}>{subject.title}</span>
-            <span style={{ color: 'hsl(var(--text-muted))' }}>/</span>
-            <span style={{ color: 'hsl(var(--text-primary))', fontWeight: 600 }}>{topic.title}</span>
-          </div>
-
-          <button 
-            className={`btn ${isCompleted ? 'btn-secondary' : 'btn-primary'}`}
-            onClick={() => onToggleComplete(topic.id)}
-            style={{ 
-              fontSize: '0.8rem', 
-              padding: '0.4rem 1rem', 
-              backgroundColor: isCompleted ? '#10b981' : '', 
-              color: '#fff',
-              borderColor: isCompleted ? '#10b981' : '' 
-            }}
-          >
-            <CheckCircle size={16} />
-            {isCompleted ? 'Completed' : 'Mark Completed'}
-          </button>
-        </div>
+      <div ref={contentRef} className="content-area animate-fade-in">
+        {renderTopicTopBar()}
 
         {/* Main GFG Link Card */}
-        <div style={{ 
-          background: `linear-gradient(135deg, rgba(20, 24, 40, 0.9), rgba(10, 12, 22, 0.95))`,
-          border: '1px solid hsl(var(--border-color))',
-          borderRadius: '16px',
-          padding: '4rem 2rem',
-          textAlign: 'center',
-          position: 'relative',
-          overflow: 'hidden',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '1.5rem',
-          justifyContent: 'center',
-          minHeight: '50vh'
-        }}>
+        <div className="gfg-hero-card">
           <div style={{ 
             position: 'absolute', 
             top: '-50px', 
@@ -148,7 +152,7 @@ export default function ContentViewer({
             <BookOpen size={40} />
           </div>
 
-          <h1 style={{ fontSize: '2rem', fontWeight: 800, color: '#fff', lineHeight: 1.2, maxWidth: '600px' }}>
+          <h1 className="gfg-hero-title">
             {topic.title}
           </h1>
 
@@ -164,7 +168,7 @@ export default function ContentViewer({
             style={{ 
               gap: '0.6rem', 
               fontSize: '0.95rem', 
-              padding: '0.75rem 2rem', 
+              padding: '0.75rem 1.5rem', 
               background: subject.color, 
               borderColor: subject.color,
               boxShadow: `0 4px 14px ${subject.color}44` 
@@ -176,12 +180,13 @@ export default function ContentViewer({
 
           {/* AI Assistant Help Banner */}
           <div style={{ 
-            marginTop: '2.5rem',
-            padding: '1.25rem',
+            marginTop: '1.5rem',
+            padding: '1.1rem',
             borderRadius: '12px',
             border: '1px solid rgba(255,255,255,0.05)',
             background: 'rgba(255,255,255,0.01)',
             maxWidth: '500px',
+            width: '100%',
             textAlign: 'left',
             display: 'flex',
             gap: '0.75rem',
@@ -191,7 +196,7 @@ export default function ContentViewer({
             <div>
               <h4 style={{ fontSize: '0.85rem', fontWeight: 700, color: '#fff', marginBottom: '0.2rem' }}>Ask the Study Assistant</h4>
               <p style={{ fontSize: '0.8rem', color: 'hsl(var(--text-muted))', lineHeight: 1.4 }}>
-                Want a personalized explanation, code implementation, or cheat sheet without leaving the page? Ask our **AI Study Assistant on the right** for help with <strong>"{topic.title}"</strong>.
+                Want a personalized explanation, code implementation, or cheat sheet without leaving the page? Ask our <strong>AI Study Assistant</strong> for help with <strong>&ldquo;{topic.title}&rdquo;</strong>.
               </p>
             </div>
           </div>
@@ -201,43 +206,11 @@ export default function ContentViewer({
   }
 
   return (
-    <div className="content-area animate-fade-in">
-      {/* Top Navigation / Breadcrumb */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem' }}>
-          <span style={{ color: 'hsl(var(--text-muted))' }}>Subjects</span>
-          <span style={{ color: 'hsl(var(--text-muted))' }}>/</span>
-          <span style={{ color: subject.color, fontWeight: 600 }}>{subject.title}</span>
-          <span style={{ color: 'hsl(var(--text-muted))' }}>/</span>
-          <span style={{ color: 'hsl(var(--text-primary))', fontWeight: 600 }}>{topic.title}</span>
-        </div>
-
-        <button 
-          className={`btn ${isCompleted ? 'btn-secondary' : 'btn-primary'}`}
-          onClick={() => onToggleComplete(topic.id)}
-          style={{ 
-            fontSize: '0.8rem', 
-            padding: '0.4rem 1rem', 
-            backgroundColor: isCompleted ? '#10b981' : '', 
-            color: '#fff',
-            borderColor: isCompleted ? '#10b981' : '' 
-          }}
-        >
-          <CheckCircle size={16} />
-          {isCompleted ? 'Completed' : 'Mark Completed'}
-        </button>
-      </div>
+    <div ref={contentRef} className="content-area animate-fade-in">
+      {renderTopicTopBar()}
 
       {/* Main Topic Card Header */}
-      <div style={{ 
-        background: `linear-gradient(135deg, rgba(20, 24, 40, 0.9), rgba(10, 12, 22, 0.95))`,
-        border: '1px solid hsl(var(--border-color))',
-        borderRadius: '16px',
-        padding: '2rem',
-        marginBottom: '2rem',
-        position: 'relative',
-        overflow: 'hidden'
-      }}>
+      <div className="topic-hero-card">
         <div style={{ 
           position: 'absolute', 
           top: '-50px', 
@@ -249,11 +222,11 @@ export default function ContentViewer({
           filter: 'blur(30px)'
         }} />
         
-        <h1 style={{ fontSize: '2.25rem', fontWeight: 800, marginBottom: '0.75rem', lineHeight: 1.2 }}>
+        <h1 className="topic-hero-title">
           {topic.title}
         </h1>
         {topic.summary && (
-          <p style={{ fontSize: '1.1rem', color: 'hsl(var(--text-secondary))', marginBottom: '1.5rem', maxWidth: '800px' }}>
+          <p className="topic-hero-summary">
             {topic.summary}
           </p>
         )}
@@ -288,7 +261,7 @@ export default function ContentViewer({
           <h3 style={{ fontSize: '1.2rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <Lightbulb size={18} style={{ color: '#f59e0b' }} /> Essential Glossary
           </h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1rem' }}>
+          <div className="glossary-grid">
             {topic.keyConcepts.map((kc, idx) => (
               <div key={idx} style={{ 
                 backgroundColor: 'rgba(255,255,255,0.02)', 
@@ -307,9 +280,9 @@ export default function ContentViewer({
       {/* Code Snippet Box */}
       {topic.codeSnippet && (
         <div style={{ marginBottom: '2.5rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+          <div className="code-header-bar">
             <h3 style={{ fontSize: '1.2rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Code size={18} style={{ color: '#10b981' }} /> Implementation & Reference Code
+              <Code size={18} style={{ color: '#10b981', flexShrink: 0 }} /> Implementation &amp; Reference Code
             </h3>
             <button 
               onClick={handleCopyCode}
@@ -337,13 +310,7 @@ export default function ContentViewer({
 
       {/* Interactive Quiz / Flashcard */}
       {topic.quiz && (
-        <div style={{ 
-          backgroundColor: 'rgba(13, 17, 28, 0.4)', 
-          border: '1px solid hsl(var(--border-color))',
-          borderRadius: '12px',
-          padding: '1.75rem',
-          marginBottom: '2rem'
-        }}>
+        <div className="quiz-card">
           <h3 style={{ fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem', color: '#fff' }}>
             <Award size={18} style={{ color: '#a78bfa' }} /> Quick Knowledge Check
           </h3>
@@ -353,44 +320,21 @@ export default function ContentViewer({
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.25rem' }}>
             {topic.quiz.options.map((option, idx) => {
-              let btnStyle = {
-                display: 'block',
-                width: '100%',
-                textAlign: 'left',
-                padding: '0.85rem 1.25rem',
-                borderRadius: '8px',
-                border: '1px solid hsl(var(--border-color))',
-                backgroundColor: 'rgba(255,255,255,0.02)',
-                color: 'hsl(var(--text-secondary))',
-                cursor: 'pointer',
-                fontFamily: 'var(--font-sans)',
-                fontSize: '0.9rem',
-                transition: 'all 0.15s ease'
-              };
-
-              if (selectedOption === idx) {
-                btnStyle.borderColor = '#3b82f6';
-                btnStyle.backgroundColor = 'rgba(59, 130, 246, 0.08)';
-                btnStyle.color = '#fff';
-              }
-
+              let optionStateClass = '';
               if (quizSubmitted) {
                 if (idx === topic.quiz.correctIndex) {
-                  btnStyle.borderColor = '#10b981';
-                  btnStyle.backgroundColor = 'rgba(16, 185, 129, 0.15)';
-                  btnStyle.color = '#10b981';
-                  btnStyle.fontWeight = '700';
+                  optionStateClass = 'correct';
                 } else if (selectedOption === idx) {
-                  btnStyle.borderColor = '#ef4444';
-                  btnStyle.backgroundColor = 'rgba(239, 68, 68, 0.15)';
-                  btnStyle.color = '#ef4444';
+                  optionStateClass = 'incorrect';
                 }
+              } else if (selectedOption === idx) {
+                optionStateClass = 'selected';
               }
 
               return (
-                <button 
+                <button
                   key={idx}
-                  style={btnStyle}
+                  className={`quiz-option-btn ${optionStateClass}`}
                   onClick={() => !quizSubmitted && setSelectedOption(idx)}
                   disabled={quizSubmitted}
                 >

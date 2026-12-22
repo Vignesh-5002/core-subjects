@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { Send, Sparkles, User, Key, Settings, Loader2, RefreshCw, AlertCircle } from 'lucide-react';
+import { Send, Sparkles, User, Key, Settings, Loader2, RefreshCw, AlertCircle, X } from 'lucide-react';
 
-export default function AIAssistant({ activeTopic, activeSubject }) {
+export default function AIAssistant({ activeTopic, activeSubject, isOpen = false, onClose }) {
   const [apiKey, setApiKey] = useState('');
   const [userName, setUserName] = useState('');
   const [userRole, setUserRole] = useState('Student');
@@ -216,10 +216,22 @@ ${query}`;
   // If not configured, show the entry configuration form
   if (!isConfigured || showSettings) {
     return (
-      <aside className="glass-panel glass-panel-right animate-fade-in" style={{ padding: '2rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.5rem' }}>
-          <Sparkles style={{ color: '#a78bfa' }} />
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 800 }}>AI Assistant Setup</h2>
+      <aside className={`glass-panel glass-panel-right assistant-setup-panel ${isOpen ? 'drawer-open' : ''}`}>
+        <div className="assistant-setup-header">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Sparkles style={{ color: '#a78bfa' }} />
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 800 }}>AI Assistant Setup</h2>
+          </div>
+          {onClose && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-icon drawer-close-btn"
+              onClick={onClose}
+              aria-label="Close AI Assistant"
+            >
+              <X size={16} />
+            </button>
+          )}
         </div>
 
         <p style={{ fontSize: '0.85rem', color: 'hsl(var(--text-secondary))', marginBottom: '1.5rem', lineHeight: 1.5 }}>
@@ -322,22 +334,35 @@ ${query}`;
 
   // Active assistant panel
   return (
-    <aside className="glass-panel glass-panel-right">
+    <aside className={`glass-panel glass-panel-right ${isOpen ? 'drawer-open' : ''}`}>
       <div className="chat-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Sparkles size={18} style={{ color: '#a78bfa' }} />
+          <Sparkles size={18} style={{ color: '#a78bfa', flexShrink: 0 }} />
           <div>
             <h3 style={{ fontSize: '0.95rem', fontWeight: 800 }}>Study Assistant</h3>
             <span style={{ fontSize: '0.7rem', color: '#10b981' }}>● Gemini Connected</span>
           </div>
         </div>
-        <button
-          className="btn btn-secondary btn-icon"
-          onClick={() => setShowSettings(true)}
-          title="AI Assistant Settings"
-        >
-          <Settings size={15} />
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+          <button
+            className="btn btn-secondary btn-icon"
+            onClick={() => setShowSettings(true)}
+            title="AI Assistant Settings"
+            aria-label="AI Assistant Settings"
+          >
+            <Settings size={15} />
+          </button>
+          {onClose && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-icon drawer-close-btn"
+              onClick={onClose}
+              aria-label="Close AI Assistant"
+            >
+              <X size={16} />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="chat-messages">
